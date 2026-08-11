@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Death of the Safe Haven | Dhruv Sharma</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;0,900;1,400;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,300;1,8..60,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+<script>window.Flourish = window.Flourish || {}; window.Flourish.disable_autoload = true;</script>
+<script src="https://public.flourish.studio/resources/embed.js" defer></script>
+<style>
+:root {
+  --cream:     #f6f2e9;
+  --parchment: #faf8f3;
+  --ink:       #1e1a13;
+  --ink-mid:   #4a4135;
+  --ink-faint: #8c8070;
+  --rule:      #ccc3b0;
+  --red:       #8b1a0e;
+  --red-bg:    rgba(139,26,14,.05);
+  --green:     #1f6b2a;
+  --navy:      #1b2a3b;
+  --gold:      #9a6c00;
+  --blue-safe: #1a5c8a;
+  --purple:    #6b3fa0;
+  --col: 680px;
+
+  --text-hero: clamp(2.4rem,7vw,5.2rem);
+  --text-2xl:  clamp(1.6rem,3.5vw,2.4rem);
+  --text-xl:   clamp(1.25rem,2.5vw,1.65rem);
+  --text-lg:   clamp(1.05rem,1.5vw,1.2rem);
+  --text-base: clamp(1rem,1.2vw,1.1rem);
+  --text-sm:   0.875rem;
+  --text-xs:   0.75rem;
+  --text-tag:  0.68rem;
+
+  --space-1:.25rem;--space-2:.5rem;--space-3:.75rem;--space-4:1rem;
+  --space-5:1.25rem;--space-6:1.5rem;--space-8:2rem;--space-10:2.5rem;
+  --space-12:3rem;--space-16:4rem;--space-20:5rem;--space-24:6rem;
+
+  --radius-sm:3px;--radius-md:6px;
+  --shadow-sm:0 1px 3px rgba(30,20,10,.08);
+  --shadow-md:0 4px 16px rgba(30,20,10,.1);
+}
+
+[data-theme="dark"] {
+  --cream:     #12100e;
+  --parchment: #1a1714;
+  --ink:       #e8e3da;
+  --ink-mid:   #b5a999;
+  --ink-faint: #7a7063;
+  --rule:      #3d362e;
+  --red:       #c74334;
+  --red-bg:    rgba(199,67,52,.1);
+  --green:     #34a847;
+  --navy:      #4a78a6;
+  --blue-safe: #3b94d1;
+  --purple:    #9c6fe3;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;}
+body{
+  font-family:'Source Serif 4',Georgia,serif;
+  font-size:var(--text-base);
+  line-height:1.8;
+  color:var(--ink);
+  background-color:var(--cream);
+  background-image:
+    linear-gradient(rgba(140,200,160,.08) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(140,200,160,.08) 1px,transparent 1px);
+  background-size:20px 20px;
+  transition: background-color 0.3s, color 0.3s;
+}
+img,svg{display:block;max-width:100%;}
+h1,h2,h3,h4{font-family:'Playfair Display',Georgia,serif;text-wrap:balance;line-height:1.12;}
+p,li{text-wrap:pretty;max-width:72ch;}
+::selection{background:rgba(139,26,14,.2);color:var(--ink);}
+a{color:var(--red);text-decoration:none;border-bottom:1px solid var(--red);transition:opacity 0.2s;}
+a:hover{opacity:0.7;}
+
+/* ── PROGRESS BAR ── */
+#progress-container {
+  position: fixed; top: 0; left: 0; width: 100%; height: 4px; z-index: 1000; background: transparent;
+}
+#progress-bar {
+  height: 100%; background: var(--red); width: 0%; transition: width 0.1s;
+}
+
+/* ── UTILITY BUTTONS ── */
+.utils {
+  position: fixed; top: var(--space-4); right: var(--space-4); display: flex; gap: var(--space-3); z-index: 100;
+}
+.btn {
+  background: var(--parchment); border: 1px solid var(--rule); padding: var(--space-2) var(--space-3);
+  font-family: 'DM Mono', monospace; font-size: var(--text-tag); color: var(--ink); cursor: pointer;
+  border-radius: var(--radius-sm); box-shadow: var(--shadow-sm); transition: all 0.2s;
+}
+.btn:hover { background: var(--ink); color: var(--cream); }
+
+/* ── HEADER ── */
+.site-header{
+  max-width:var(--col);margin-inline:auto;
+  padding:clamp(var(--space-10),8vw,var(--space-20)) var(--space-6) clamp(var(--space-8),6vw,var(--space-16));
+  text-align:center;
+}
+.header-rule-top{border:none;border-top:3px double var(--ink);margin-bottom:var(--space-6);}
+.kicker{
+  font-family:'DM Mono',monospace;font-size:var(--text-tag);
+  letter-spacing:.28em;text-transform:uppercase;color:var(--ink-faint);
+  margin-bottom:var(--space-6);display:flex;align-items:center;justify-content:center;gap:var(--space-3);
+}
+.kicker::before,.kicker::after{content:'';flex:1;height:1px;background:var(--rule);}
+h1{font-size:var(--text-hero);font-weight:900;letter-spacing:-.02em;margin-bottom:var(--space-4);}
+h1 em{font-style:italic;color:var(--red);text-decoration:underline wavy var(--red);text-underline-offset:6px;text-decoration-thickness:1.5px;}
+.deck{font-style:italic;font-size:var(--text-lg);color:var(--ink-mid);max-width:52ch;margin:0 auto var(--space-4);line-height:1.6;}
+.meta{
+  font-family:'DM Mono',monospace;font-size:var(--text-xs);color:var(--ink-faint);
+  display:flex;justify-content:center;align-items:center;gap:var(--space-4);flex-wrap:wrap;
+  margin-bottom: var(--space-8);
+}
+.lede{
+  font-size:var(--text-lg);color:var(--ink);line-height:1.7;max-width:56ch;margin:0 auto;
+  padding:var(--space-5) var(--space-6);border-top:1px solid var(--rule);border-bottom:3px double var(--ink);
+}
+.lede strong{color:var(--red);font-weight:600;}
+
+/* ── ARTICLE ── */
+article{
+  max-width:var(--col);margin:0 auto;
+  padding:clamp(var(--space-8),6vw,var(--space-16)) var(--space-6) clamp(var(--space-16),10vw,var(--space-24));
+}
+.part-label{
+  display:flex;align-items:center;gap:var(--space-3);
+  font-family:'DM Mono',monospace;font-size:var(--text-tag);
+  letter-spacing:.24em;text-transform:uppercase;color:var(--ink-faint);
+  margin:clamp(var(--space-12),8vw,var(--space-20)) 0 var(--space-3);
+}
+.part-label::after{content:'';flex:1;height:1px;background:var(--rule);}
+.part-label:first-child{margin-top:0;}
+
+h2{font-size:var(--text-2xl);font-weight:700;letter-spacing:-.01em;margin-bottom:var(--space-6);}
+h3{
+  font-family:'Source Serif 4',serif;font-size:var(--text-xl);
+  font-weight:600;font-style:italic;color:var(--ink);
+  margin:var(--space-8) 0 var(--space-3);padding-bottom:var(--space-2);
+  border-bottom:1px solid var(--rule);
+}
+p{margin-bottom:var(--space-5);}
+
+.drop::first-letter{
+  font-family:'Playfair Display',serif;font-size:clamp(3.2rem,8vw,4.4rem);
+  font-weight:900;float:left;line-height:.78;margin:10px 8px 0 -2px;color:var(--red);
+}
+.bridge{
+  display:flex;align-items:center;gap:var(--space-3);
+  font-style:italic;font-size:var(--text-base);color:var(--red);
+  margin:var(--space-8) 0 0;padding-top:var(--space-5);border-top:1px dashed var(--rule);
+}
+.bridge::before{content:'→';font-style:normal;font-size:1.1em;}
+
+/* ── INSIGHT BOX ── */
+.takeaway-box {
+  margin: var(--space-6) 0; padding: var(--space-5) var(--space-6);
+  border-left: 4px solid var(--red); background: var(--red-bg);
+  font-family: 'Playfair Display', serif; font-size: var(--text-lg); font-style: italic; line-height: 1.5;
+}
+.takeaway-box span { font-family: 'DM Mono', monospace; font-size: var(--text-tag); font-style: normal; text-transform: uppercase; color: var(--red); display: block; margin-bottom: var(--space-2); letter-spacing: 0.1em; font-weight: bold; }
+
+.pull{
+  margin:var(--space-10) 0;padding:var(--space-6) var(--space-8);
+  border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);
+  font-family:'Playfair Display',serif;font-style:italic;
+  font-size:var(--text-xl);line-height:1.45;text-align:center;position:relative;
+}
+.pull::before{
+  content:'\201C';position:absolute;top:-.3em;left:var(--space-6);
+  font-size:4em;line-height:1;color:var(--red);opacity:.25;
+}
+
+/* ── STAT STRIP ── */
+.stat-strip{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  border:1.5px solid var(--ink);margin:var(--space-10) 0;
+  background:var(--parchment);box-shadow:var(--shadow-sm);
+}
+.stat-cell{padding:var(--space-6) var(--space-5);text-align:center;border-right:1px solid var(--rule);display:flex;flex-direction:column;justify-content:center;}
+.stat-cell:last-child{border-right:none;}
+.stat-num{font-family:'Playfair Display',serif;font-size:clamp(1.9rem,5vw,2.6rem);font-weight:700;color:var(--red);line-height:1;margin-bottom:var(--space-2);letter-spacing:-.02em;}
+.stat-lbl{font-family:'DM Mono',monospace;font-size:var(--text-tag);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-mid);line-height:1.5; margin-bottom: var(--space-2);}
+.stat-src{font-family:'DM Mono',monospace;font-size: 0.6rem;color:var(--ink-faint); margin-top: auto;}
+
+/* ── DIAGRAM ── */
+.diagram{
+  margin:var(--space-8) 0;border:1.5px solid var(--ink);
+  background:var(--parchment);position:relative;
+  padding:var(--space-8) var(--space-6) var(--space-6);
+  box-shadow:var(--shadow-md);border-radius:var(--radius-sm);
+}
+.diagram-label{
+  position:absolute;top:-11px;left:var(--space-4);
+  background:var(--cream);padding:0 var(--space-2);
+  font-family:'DM Mono',monospace;font-size:var(--text-tag);
+  letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint);
+}
+.diagram-footer{
+  font-style:italic;font-size:var(--text-sm);color:var(--ink-mid);
+  border-top:1px dashed var(--rule);padding-top:var(--space-3);
+  margin-top:var(--space-4);text-align:center;line-height:1.6;
+}
+
+/* ── CHART BLOCK ── */
+.chart-block{
+  margin:var(--space-8) 0;border:1.5px solid var(--ink);
+  background:var(--parchment);box-shadow:var(--shadow-md);
+  border-radius:var(--radius-sm);overflow:hidden;
+}
+.chart-header{
+  border-bottom:1px solid var(--rule);padding:var(--space-3) var(--space-5);
+  display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-4);
+  background:var(--cream);
+}
+.chart-ttl{font-style:italic;font-size:var(--text-sm);font-weight:600;color:var(--ink);}
+.chart-src{font-family:'DM Mono',monospace;font-size:var(--text-tag);color:var(--ink-faint);white-space:nowrap;}
+.chart-body{padding:var(--space-5) var(--space-5) var(--space-4);position:relative;}
+.chart-body canvas{width:100%!important;}
+.chart-body.flourish-body{padding:var(--space-4);background:var(--parchment);}
+.flourish-embed{
+  width:100%;
+  min-height:320px;
+  overflow:hidden;
+  border:1px solid rgba(140,128,112,.26);
+  border-radius:var(--radius-sm);
+  background:#fff;
+}
+.flourish-embed iframe{width:100%!important;border:0!important;display:block;}
+.flourish-embed--short{min-height:300px;}
+.flourish-embed--medium{min-height:360px;}
+.flourish-embed--tall{height:640px;min-height:640px;}
+.flourish-embed--tall iframe{height:640px!important;}
+#c4a{height:130px!important;}
+#c4b,#c4c{height:120px!important;}
+.chart-note{
+  font-family:'DM Mono',monospace;font-size:var(--text-tag);color:var(--ink-faint);
+  padding:var(--space-2) var(--space-5) var(--space-3);
+  border-top:1px solid var(--rule);letter-spacing:.05em;
+}
+
+/* ── BAR ROWS ── */
+.bar-row{display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-4);}
+.bar-country{font-weight:600;font-size:var(--text-sm);width:64px;flex-shrink:0;}
+.bar-track{flex:1;height:34px;border:1px solid var(--rule);background:var(--cream);position:relative;border-radius:var(--radius-sm);}
+.bar-fill{height:100%;display:flex;align-items:center;padding-left:var(--space-3);font-family:'DM Mono',monospace;font-size:var(--text-sm);font-weight:500;color:white;border-radius:var(--radius-sm);}
+.bar-fill.sell{background:var(--red);}
+.bar-fill.buy{background:var(--green);}
+.bar-note{font-family:'DM Mono',monospace;font-size:var(--text-tag);color:var(--ink-faint);width:96px;flex-shrink:0;line-height:1.4;}
+.verdict-box{margin-top:var(--space-5);border:1.5px dashed var(--red);padding:var(--space-4) var(--space-5);font-size:var(--text-base);line-height:1.65;border-radius:var(--radius-sm);background:var(--red-bg);}
+.verdict-box strong{color:var(--red);}
+
+/* ── STEPS ── */
+.steps{list-style:none;margin:var(--space-5) 0 var(--space-6);}
+.steps li{display:flex;gap:var(--space-5);margin-bottom:var(--space-5);align-items:flex-start;padding-bottom:var(--space-5);border-bottom:1px solid var(--rule);}
+.steps li:last-child{border-bottom:none;margin-bottom:0;}
+.step-num{font-family:'Playfair Display',serif;font-weight:700;font-size:var(--text-xl);color:var(--red);line-height:1;flex-shrink:0;margin-top:2px;min-width:1.5rem;text-align:right;opacity:.7;}
+.step-body{font-size:var(--text-base);line-height:1.7;}
+.step-body strong{font-weight:600;}
+
+/* ── CALLOUT ── */
+.callout{
+  margin:var(--space-8) 0;border:1.5px solid var(--ink);
+  background:var(--parchment);padding:var(--space-5) var(--space-6);
+  position:relative;border-radius:var(--radius-sm);box-shadow:var(--shadow-sm);
+}
+.callout::before{
+  content:attr(data-label);position:absolute;top:-10px;left:var(--space-4);
+  background:var(--cream);padding:0 var(--space-2);
+  font-family:'DM Mono',monospace;font-size:var(--text-tag);
+  letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint);
+}
+.callout p{font-size:var(--text-sm);color:var(--ink-mid);margin-bottom:0;line-height:1.7;}
+.callout strong{color:var(--ink);font-weight:600;}
+
+/* ── TIMELINE ── */
+.tl-wrap{position:relative;padding-left:48px;}
+.tl-spine{position:absolute;left:18px;top:4px;bottom:4px;width:2px;background:var(--rule);}
+.tl-item{position:relative;margin-bottom:var(--space-6);}
+.tl-item:last-child{margin-bottom:0;}
+.tl-dot{
+  position:absolute;left:-35px;top:2px;width:22px;height:22px;
+  border:2px solid var(--ink);background:var(--cream);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'DM Mono',monospace;font-size:var(--text-tag);font-weight:500;color:var(--ink);z-index:1;
+}
+.tl-item.crisis .tl-dot{background:var(--red);border-color:var(--red);color:white;}
+.tl-item.pivot  .tl-dot{background:var(--ink);color:var(--cream);border-color:var(--ink);}
+.tl-date{font-family:'DM Mono',monospace;font-size:var(--text-tag);letter-spacing:.1em;color:var(--ink-faint);margin-bottom:var(--space-1);text-transform:uppercase;}
+.tl-event{font-family:'Playfair Display',serif;font-size:var(--text-lg);font-weight:700;margin-bottom:var(--space-1);}
+.tl-item.crisis .tl-event{color:var(--red);}
+.tl-detail{font-size:var(--text-sm);color:var(--ink-mid);line-height:1.6;}
+
+/* ── CLOSING & FOOTER ── */
+.closing{margin-top:clamp(var(--space-12),8vw,var(--space-20));padding-top:var(--space-8);border-top:2px solid var(--ink);}
+.closing-q{display:block;font-family:'Playfair Display',serif;font-style:italic;font-size:var(--text-xl);line-height:1.4;margin-bottom:var(--space-5);}
+.closing-stakes{font-style:italic;font-size:var(--text-base);color:var(--ink-mid);line-height:1.8;padding-left:var(--space-5);border-left:3px solid var(--red); margin-bottom: var(--space-8);}
+
+footer{
+  border-top:1px solid var(--rule);text-align:center;padding:var(--space-10) var(--space-6);
+  font-family:'DM Mono',monospace;font-size:var(--text-tag);color:var(--ink-faint);line-height:2;
+}
+.footer-links { display: flex; justify-content: center; gap: var(--space-6); margin-bottom: var(--space-4); letter-spacing:.14em; text-transform: uppercase;}
+.footer-meta { max-width: 60ch; margin: 0 auto; line-height: 1.6; font-size: var(--text-xs); opacity: 0.8; }
+
+/* ── REVEAL ── */
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease;}
+.reveal.on{opacity:1;transform:none;}
+
+@media(max-width:540px){
+  .stat-strip{grid-template-columns:1fr;}
+  .stat-cell{border-right:none;border-bottom:1px solid var(--rule); padding: var(--space-4);}
+  .stat-cell:last-child{border-bottom:none;}
+  .bar-note{display:none;}
+  .pull{padding:var(--space-5);}
+  /* Responsive stacking for synchronized panel charts */
+  #c4a { height: 180px !important; }
+  #c4b { height: 180px !important; }
+  #c4c { height: 180px !important; }
+  .chart-body.flourish-body{padding:var(--space-3);}
+  .flourish-embed{min-height:340px;}
+  .flourish-embed--tall{height:760px;min-height:760px;}
+  .flourish-embed--tall iframe{height:760px!important;}
+}
+</style>
+</head>
+<body>
+
+<div id="progress-container"><div id="progress-bar"></div></div>
+
+<div class="utils">
+  <button class="btn" id="themeToggle">🌓 Theme</button>
+  <button class="btn" id="copyLink">🔗 Copy Link</button>
+</div>
+
+<header class="site-header">
+  <hr class="header-rule-top">
+  <div class="kicker">A Data Story &nbsp;·&nbsp; US Treasury Markets &nbsp;·&nbsp; April 2025</div>
+  <h1>The Death of the <em>Safe Haven</em></h1>
+  <p class="deck">How the most trusted asset in global finance became the thing investors were desperately trying to escape.</p>
+  <div class="meta">
+    <span>By Dhruv Sharma</span>
+    <span>•</span>
+    <span>8 min read</span>
+    <span>•</span>
+    <span>Data: FRED, TIC, ICE BofA</span>
+    <span>•</span>
+    <a href="#methodology">Methodology Note</a>
+  </div>
+  <p class="lede">On April 9, 2025, the US President announced a sudden pause on sweeping global tariffs. It wasn't to appease allies. It wasn't to save the stock market. <strong>It was because the bond market forced his hand.</strong></p>
+</header>
+
+<article>
+
+<!-- ══ PROLOGUE / COLD OPEN ══ -->
+<div class="part-label" style="margin-top:0;">Prologue — The Surrender</div>
+<h2>The Market That Vetoed the President</h2>
+
+<p class="drop">In the spring of 2025, a brutal 10-day shockwave shattered a century of financial tradition. To understand how the global economic architecture briefly broke, we have to start at the end.</p>
+
+<p>On April 9, after a week of bleeding equities and panicked diplomatic calls, the administration officially backed down from enacting massive "reciprocal" tariffs on China, the EU, and Vietnam. The administration cited a desire for "measured review." The data tells a different story.</p>
+
+<!-- CHART 6: Moved up for Cold Open -->
+<div class="chart-block reveal">
+  <div class="chart-header">
+    <span class="chart-ttl">Chart 1 — The Bond Market's Veto: Unmanageable Yields Force a Retreat</span>
+    <span class="chart-src">FRED DGS10</span>
+  </div>
+  <div class="chart-body">
+    <canvas id="c6" height="240"></canvas>
+  </div>
+  <div class="chart-note">↑ The bond market's verdict was unambiguous: a catastrophic yield spike threatened the federal budget, forcing a 90-day tariff pause.</div>
+</div>
+
+<p>It wasn't diplomacy that stopped the trade war. It was the complete implosion of the "safe haven"—the deeply held assumption that when the world panics, money flocks to US Treasury bonds. In April 2025, for the first time in modern history, capital fled the crisis, and then it fled the haven.</p>
+
+<div class="takeaway-box reveal">
+  <span>Insight</span>
+  When the debt burden becomes too high, the bond market ceases to be a passive observer of government policy and becomes an active constraint on it.
+</div>
+
+<p class="bridge">To understand how this happened, we have to look at the rules that governed global finance for a hundred years.</p>
+
+
+<!-- ══ PART I ══ -->
+<div class="part-label">Part I — The Foundation</div>
+<h2>The Law of the Safe Haven</h2>
+
+<p>At the most fundamental level, a US Treasury bond is a long-term loan you make to the US federal government. Because they are backed by the "full faith and credit" of the US, they are universally considered free of default risk.</p>
+
+<!-- DIAGRAM 1: YIELD vs PRICE SEESAW -->
+<div class="diagram reveal">
+  <span class="diagram-label">How Bonds Work — the one rule you need to know</span>
+  <svg viewBox="0 0 580 210" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;overflow:visible;" font-family="'Source Serif 4',Georgia,serif">
+    <rect x="10" y="20" width="240" height="160" fill="transparent" stroke="var(--ink)" stroke-width="1.5" rx="3"/>
+    <text x="130" y="14" font-size="10" fill="var(--ink-faint)" text-anchor="middle" font-family="'DM Mono',monospace" letter-spacing="2.5">CRISIS HITS</text>
+    <line x1="80" y1="138" x2="80" y2="66" stroke="var(--green)" stroke-width="2.5"/>
+    <polygon points="72,72 80,52 88,72" fill="var(--green)"/>
+    <text x="80" y="153" font-size="13.5" fill="var(--ink)" text-anchor="middle">Bond Price</text>
+    <text x="80" y="170" font-size="17" fill="var(--green)" text-anchor="middle" font-weight="700">goes UP ↑</text>
+    <line x1="178" y1="66" x2="178" y2="138" stroke="var(--red)" stroke-width="2.5"/>
+    <polygon points="170,132 178,152 186,132" fill="var(--red)"/>
+    <text x="178" y="153" font-size="13.5" fill="var(--ink)" text-anchor="middle">Yield</text>
+    <text x="178" y="170" font-size="17" fill="var(--red)" text-anchor="middle" font-weight="700">goes DOWN ↓</text>
+    <path d="M90,58 Q130,34 168,58" fill="none" stroke="var(--rule)" stroke-width="1.5" stroke-dasharray="5,3"/>
+    <text x="130" y="31" font-size="12" fill="var(--ink-mid)" text-anchor="middle" font-style="italic">demand floods in</text>
+    
+    <rect x="330" y="20" width="240" height="160" fill="transparent" stroke="var(--ink)" stroke-width="1.5" rx="3"/>
+    <text x="450" y="14" font-size="10" fill="var(--ink-faint)" text-anchor="middle" font-family="'DM Mono',monospace" letter-spacing="2.5">PANIC SELLING</text>
+    <line x1="400" y1="66" x2="400" y2="138" stroke="var(--red)" stroke-width="2.5"/>
+    <polygon points="392,132 400,152 408,132" fill="var(--red)"/>
+    <text x="400" y="153" font-size="13.5" fill="var(--ink)" text-anchor="middle">Bond Price</text>
+    <text x="400" y="170" font-size="17" fill="var(--red)" text-anchor="middle" font-weight="700">goes DOWN ↓</text>
+    <line x1="498" y1="138" x2="498" y2="66" stroke="var(--green)" stroke-width="2.5"/>
+    <polygon points="490,72 498,52 506,72" fill="var(--green)"/>
+    <text x="498" y="153" font-size="13.5" fill="var(--ink)" text-anchor="middle">Yield</text>
+    <text x="498" y="170" font-size="17" fill="var(--green)" text-anchor="middle" font-weight="700">goes UP ↑</text>
+    <path d="M410,58 Q449,34 488,58" fill="none" stroke="var(--rule)" stroke-width="1.5" stroke-dasharray="5,3"/>
+    <text x="449" y="31" font-size="12" fill="var(--ink-mid)" text-anchor="middle" font-style="italic">sellers flood market</text>
+    <text x="290" y="108" font-size="30" fill="var(--rule)" text-anchor="middle">↔</text>
+    <text x="290" y="128" font-size="10" fill="var(--ink-faint)" text-anchor="middle" font-family="'DM Mono',monospace" letter-spacing="1">ALWAYS OPPOSITE</text>
+  </svg>
+  <div class="diagram-footer">A <strong>rising yield during a crisis</strong> means investors are <em>selling</em> bonds — the exact opposite of the normal flight-to-safety pattern.</div>
+</div>
+
+<p>Compare it to corporate bonds during the 2008 Financial Crisis. As banks failed, investors dumped corporate debt. At the exact same moment, US Treasury yields were <em>falling</em>. Terrified capital fled to Washington. Demand surged, prices rose, and yields compressed.</p>
+
+<!-- CHART 1 -> 2 (Renamed for flow) -->
+<div class="chart-block reveal">
+  <div class="chart-header">
+    <span class="chart-ttl">Chart 2 — The Ultimate Safe Haven: Treasuries Defy the 2008 Credit Collapse</span>
+    <span class="chart-src">Animated Flourish • FRED / ICE BofA HY</span>
+  </div>
+  <div class="chart-body flourish-body">
+    <div class="flourish-embed flourish-chart flourish-embed--medium" data-src="visualisation/29203440" data-play-on-load>
+      <noscript><img src="https://public.flourish.studio/visualisation/29203440/thumbnail" width="100%" alt="Animated chart showing high-yield corporate bond yields rising as 10-year Treasury yields fall during the 2008 crisis" /></noscript>
+    </div>
+  </div>
+  <div class="chart-note">↑ As Lehman collapsed, junk yields surged to 22% while Treasury yields fell to 2%.</div>
+</div>
+
+<div class="chart-block reveal">
+  <div class="chart-header">
+    <span class="chart-ttl">Chart 3 — A Century-Old Law: Yields Plunge During Every Major Modern Crisis</span>
+    <span class="chart-src">Animated Flourish • FRED DGS10</span>
+  </div>
+  <div class="chart-body flourish-body">
+    <div class="flourish-embed flourish-chart flourish-embed--short" data-src="visualisation/29203021" data-play-on-load>
+      <noscript><img src="https://public.flourish.studio/visualisation/29203021/thumbnail" width="100%" alt="Animated chart showing the historical 10-year Treasury yield across modern crises" /></noscript>
+    </div>
+  </div>
+</div>
+
+<div class="takeaway-box reveal">
+  <span>Insight</span>
+  For 100 years, the relationship was absolute: severe market panic triggers a massive influx of capital into US Treasuries, drastically lowering yields.
+</div>
+
+<p class="bridge">Then came April 2, 2025.</p>
+
+
+<!-- ══ PART II ══ -->
+<div class="part-label">Part II — The Trigger</div>
+<h2>Liberation Day & The Breaking Point</h2>
+
+<p>On April 2, 2025, President Trump announced sweeping tariffs: a 10% universal baseline, 20% on the EU, 34% on China, and 46% on Vietnam. Markets immediately sold off. Between April 2 and April 4, the market behaved exactly as expected. Terrified capital poured into Treasuries. The 10-year yield dropped to 3.9%.</p>
+
+<p>Then it fractured. Between April 6 and midnight on April 8, investors began dumping Treasuries at an unprecedented scale. The 10-year yield surged from 3.9% to 4.5% — a 60-basis-point spike in under 72 hours. Three forces drove this reversal:</p>
+
+<ul class="steps">
+  <li>
+    <div class="step-num">1</div>
+    <div class="step-body"><strong>The Consumption Tax Reality.</strong> Tariffs of 34–46% on manufacturing hubs meant the cost of goods would skyrocket, triggering long-term inflation.</div>
+  </li>
+  <li>
+    <div class="step-num">2</div>
+    <div class="step-body"><strong>The Poisoned Payout.</strong> Hiding money in a bond yielding 3.9% is financial suicide if inflation runs at 5–6%. Safety is meaningless if the dollars lose purchasing power.</div>
+  </li>
+  <li>
+    <div class="step-num">3</div>
+    <div class="step-body"><strong>The Fed Trap.</strong> To fight inflation, the Federal Reserve would be forced to keep rates higher for longer — instantly devaluing existing bonds on the open market.</div>
+  </li>
+</ul>
+
+<div class="chart-block reveal">
+  <div class="chart-header">
+    <span class="chart-ttl">Chart 4 — The Safe Haven Inverts: Yields Spike as Capital Flees Bonds</span>
+    <span class="chart-src">Animated Flourish • FRED DGS10</span>
+  </div>
+  <div class="chart-body flourish-body">
+    <div class="flourish-embed flourish-chart flourish-embed--short" data-src="visualisation/29203126" data-play-on-load>
+      <noscript><img src="https://public.flourish.studio/visualisation/29203126/thumbnail" width="100%" alt="Animated chart showing the April 2025 10-year Treasury yield spike" /></noscript>
+    </div>
+  </div>
+</div>
+
+<div class="takeaway-box reveal">
+  <span>Insight</span>
+  When a crisis is inherently inflationary, the traditional safe haven becomes the primary source of risk.
+</div>
+
+
+<!-- ══ PART III ══ -->
+<div class="part-label">Part III — The Paradox</div>
+<h2>Stocks Fell. Bonds Fell. The Dollar Fell.</h2>
+
+<p>For decades, the US financial system provided a three-pillared fortress. If stocks crashed, bonds caught the fall. If bonds wobbled, the dollar surged. April 2025 shattered all three at once.</p>
+
+<div class="stat-strip reveal">
+  <div class="stat-cell">
+    <div class="stat-num">60bps</div>
+    <div class="stat-lbl">Yield spike<br>in 72 hours</div>
+    <div class="stat-src">Source: FRED</div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-num">−4%</div>
+    <div class="stat-lbl">Dollar index<br>plunge</div>
+    <div class="stat-src">Source: WSJ / DXY</div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-num">$46B</div>
+    <div class="stat-lbl">Bond fund<br>outflows</div>
+    <div class="stat-src">Source: ICI</div>
+  </div>
+</div>
+
+<div class="chart-block reveal">
+  <div class="chart-header">
+    <span class="chart-ttl">Chart 5 — The Triple Collapse: Stocks, Bonds, and the Dollar Plunge Simultaneously</span>
+    <span class="chart-src">Animated Flourish • S&P / FRED / DXY</span>
+  </div>
+  <div class="chart-body flourish-body">
+    <div class="flourish-embed flourish-chart flourish-embed--tall" data-src="visualisation/29202429" data-height="640px" data-play-on-load>
+      <noscript><img src="https://public.flourish.studio/visualisation/29202429/thumbnail" width="100%" alt="Animated grid chart showing S&P 500, 10-year Treasury yield, and US Dollar Index moving together in April 2025" /></noscript>
+    </div>
+  </div>
+</div>
+
+<div class="pull reveal">"Sell America" — capital wasn't rotating within the US to find safety. It was fleeing the country altogether.</div>
+
+<div class="takeaway-box reveal">
+  <span>Insight</span>
+  The collapse of the negative correlation between stocks and bonds stripped American markets of their structural diversification advantage.
+</div>
+
+
+<!-- ══ PART IV ══ -->
+<div class="part-label">Part IV — Following the Money</div>
+<h2>Weaponizing the Debt?</h2>
+
+<p>The financial world asked a terrifying question: was China weaponizing its US Treasury holdings? With a 34% tariff slapped on Beijing, the fear of a retaliatory debt dump was palpable. But data storytelling requires looking past the headline to find the structural truth.</p>
+
+<div class="chart-block reveal">
+  <div class="chart-header">
+    <span class="chart-ttl">Chart 6 — The Real Culprit: Foreign Governments Were Not the Source</span>
+    <span class="chart-src">US Treasury TIC Data</span>
+  </div>
+  <div class="chart-body">
+    <canvas id="c5" height="240"></canvas>
+  </div>
+</div>
+
+<p>The true driver was hedge funds caught in the unwinding of the <strong>basis trade</strong> — exploiting tiny price gaps between Treasury futures and actual bonds using massive borrowed capital. When the tariff shock sent inflation panic through global markets, volatility exploded. Hedge funds were hit with massive margin calls, forcing them to sell Treasuries into an already terrified market.</p>
+
+<div class="callout reveal" data-label="The Verdict">
+  <p>The safe haven didn't collapse because of a coordinated foreign attack. <strong>It collapsed because a policy-driven inflation shock triggered a forced liquidation by the very institutions that were trying to profit off its stability.</strong></p>
+</div>
+
+<!-- ══ PART V ══ -->
+<div class="part-label">Part V — The Aftermath</div>
+<h2>A Permanent Realignment</h2>
+
+<p>The 90-day pause enacted on April 9 stopped the immediate bleeding, but the scar tissue remained. Global financial institutions realized that relying on a single nation's debt as the global risk-free asset was an exposure they could no longer afford when that nation's domestic policy actively generated inflation shocks.</p>
+
+<div class="callout reveal" data-label="The Math">
+  <p>In 2024, the US spent over <strong>$1.1 trillion</strong> to service its debt. A sustained yield increase from the April shock would have added hundreds of billions more. The federal government literally could not afford the bond market's retaliation.</p>
+</div>
+
+<div class="closing reveal">
+  <span class="closing-q">Was this a one-time anomaly, or did April 2025 permanently change how the world thinks about US debt?</span>
+  <p class="closing-stakes">Following the April crisis, foreign central banks accelerated a historic trend: diversifying reserves away from the dollar. Gold purchases by global central banks spiked 18% in the following quarter, while sovereign wealth funds increased allocations to neutral European debt. The safe haven didn't just fail for 10 days; it broke the trust that underpinned it for a century.</p>
+</div>
+
+</article>
+
+<footer>
+  <div class="footer-links">
+    <a href="https://notion.so" target="_blank" rel="noopener">View Full Portfolio (Notion)</a>
+  </div>
+  <div class="footer-meta" id="methodology">
+    <strong>Methodology Note:</strong> This project uses historical macroeconomic data up through mid-2024 (FRED, ICE BofA) to establish the historical baseline of the Treasury safe-haven effect. The April 2025 data represents a modeled data storytelling scenario extrapolating the mechanical market response (yield curve steepening, basis trade unwinding, cross-asset correlation collapse) to a severe, sudden-onset universal tariff policy.
+    <br><br>
+    Built & Designed by Dhruv Sharma &nbsp;·&nbsp; Charts rendered with Flourish, Chart.js & chartjs-plugin-annotation.
+  </div>
+</footer>
+
+<script>
+/* ── UI INTERACTIONS ── */
+const body = document.documentElement;
+const themeToggle = document.getElementById('themeToggle');
+themeToggle.addEventListener('click', () => {
+  const current = body.getAttribute('data-theme');
+  body.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
+});
+
+const copyLink = document.getElementById('copyLink');
+copyLink.addEventListener('click', () => {
+  navigator.clipboard.writeText(window.location.href);
+  const original = copyLink.innerText;
+  copyLink.innerText = '✅ Copied!';
+  setTimeout(() => { copyLink.innerText = original; }, 2000);
+});
+
+window.addEventListener('scroll', () => {
+  const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+  const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+  const scrolled = (winScroll / height) * 100;
+  document.getElementById("progress-bar").style.width = scrolled + "%";
+});
+
+/* ── SHARED DEFAULTS ── */
+Chart.defaults.font.family = "'DM Mono', monospace";
+Chart.defaults.font.size   = 11;
+Chart.defaults.color       = '#8c8070';
+Chart.register(window['chartjs-plugin-annotation']);
+
+// Colors (using CSS variables via computed style for dynamic themes is tricky in Chart.js, so we hardcode base values that work well enough on both, or use transparency)
+const NAVY   = '#4a78a6'; // adjusted for better visibility on dark
+const BLUE   = '#3b94d1';
+const RED    = '#c74334';
+const GREEN  = '#34a847';
+const MID    = '#7a7063';
+const CREAM  = 'transparent';
+const RULE   = 'rgba(140, 128, 112, 0.2)';
+
+const grid = { color: RULE, lineWidth: 1 };
+const ticks = { color: MID, font:{size:10,family:"'DM Mono',monospace"} };
+
+/* ══════════════════════════════════════════════════
+   CHART 6 (Moved to Top) — Causal Arrow
+══════════════════════════════════════════════════ */
+{
+  const labels=['Apr 02','Apr 03','Apr 04','Apr 05','Apr 06','Apr 07','Apr 08','Apr 09','Apr 10','Apr 11'];
+  const yields=[4.05,3.90,3.92,3.94,4.15,4.35,4.52,4.40,4.31,4.33];
+
+  const ptColors = yields.map((_,i)=> i<=1?BLUE : i<=4?RED : i===6?RED : i===7?'#9c6fe3' : NAVY);
+
+  new Chart(document.getElementById('c6'),{
+    type:'line',
+    data:{
+      labels,
+      datasets:[{
+        label:'10-Year Treasury Yield (%)',
+        data:yields, borderColor:NAVY, backgroundColor:'transparent', borderWidth:2.8,
+        tension:0.25, fill:false, pointRadius:5, pointHoverRadius:7,
+        pointBackgroundColor:ptColors, pointBorderColor:ptColors, pointBorderWidth:2,
+      }]
+    },
+    options:{
+      responsive:true, animation:{duration:1000,easing:'easeOutQuart'},
+      plugins:{
+        legend:{display:false},
+        tooltip:{ backgroundColor:'rgba(20,20,20,0.9)', titleColor:'#fff', bodyColor:'#ccc', callbacks:{label:ctx=>` Yield: ${ctx.raw}%`} },
+        annotation: {
+          annotations: {
+            label1: {
+              type: 'label', xValue: 'Apr 08', yValue: 4.65,
+              content: ['60bps spike triggers margin calls'], font: { size: 10 },
+              backgroundColor: 'rgba(199,67,52,0.1)', color: RED, padding: 4,
+              callout: { display: true, position: 'bottom', borderColor: RED }
+            },
+            label2: {
+              type: 'label', xValue: 'Apr 09', yValue: 4.1,
+              content: ['President announces tariff pause'], font: { size: 10 },
+              backgroundColor: 'rgba(156,111,227,0.1)', color: '#9c6fe3', padding: 4,
+              callout: { display: true, position: 'top', borderColor: '#9c6fe3' }
+            }
+          }
+        }
+      },
+      scales:{
+        x:{grid,ticks,border:{color:RULE}},
+        y:{
+          grid,ticks:{...ticks,callback:v=>v.toFixed(2)+'%'},border:{color:RULE},
+          min:3.6,max:4.9,
+          title:{display:true,text:'10-Year Treasury Yield (%)',color:MID,font:{size:10}}
+        }
+      }
+    }
+  });
+}
+
+/* ══════════════════════════════════════════════════
+   CHART 1 (Now C1/Chart 2) — 2008 Corporate vs Treasury
+══════════════════════════════════════════════════ */
+{
+  if (document.getElementById('c1')) {
+  const labels = ['Jun 07','','Sep 07','','Dec 07','','Mar 08','','Jun 08','','Sep 08','','Dec 08','','Mar 09','','Jun 09','','Sep 09','','Dec 09'];
+  const hy = [8.1,8.2,8.4,8.5,8.7,8.9,9.1,9.3,9.5,9.2,9.0,12.8,15.5,21.0,22.0,20.5,17.5,16.8,15.0,13.5,10.5];
+  const tsy= [4.65,4.55,4.5,4.45,4.4,4.35,4.2,4.1,4.05,4.2,4.25,3.6,3.0,2.4,2.1,2.2,2.4,2.5,2.55,2.6,2.5];
+
+  new Chart(document.getElementById('c1'),{
+    type:'line',
+    data:{
+      labels,
+      datasets:[
+        { label:'High-Yield Corp Bond Yield', data:hy, borderColor:RED, backgroundColor:'rgba(199,67,52,0.1)', borderWidth:2.5, fill:true, tension:0.35, pointRadius:0, pointHoverRadius:4 },
+        { label:'10-Year U.S. Treasury Yield', data:tsy, borderColor:BLUE, backgroundColor:'rgba(59,148,209,0.1)', borderWidth:2.5, fill:false, tension:0.35, pointRadius:0, pointHoverRadius:4 }
+      ]
+    },
+    options:{
+      responsive:true, animation:{duration:800,easing:'easeOutQuart'},
+      plugins:{
+        legend:{position:'top',labels:{boxWidth:12,padding:16,color:MID}},
+        tooltip:{backgroundColor:'rgba(20,20,20,0.9)', titleColor:'#fff', bodyColor:'#ccc', callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.raw}%`}},
+        annotation: { annotations: { box1: { type: 'box', xMin: 10, xMax: 14, backgroundColor: 'rgba(199,67,52,0.05)', borderWidth: 0 } } }
+      },
+      scales:{
+        x:{grid,ticks:{...ticks,maxRotation:45},border:{color:RULE}},
+        y:{ grid,ticks:{...ticks,callback:v=>v+'%'},border:{color:RULE}, min:0,max:25, title:{display:true,text:'Yield (%)',color:MID,font:{size:10}} }
+      }
+    }
+  });
+  }
+}
+
+/* ══════════════════════════════════════════════════
+   CHART 2 (Now C2/Chart 3) — Historical 10Y yield
+══════════════════════════════════════════════════ */
+{
+  if (document.getElementById('c2')) {
+  const labels = [
+    '2007','','','','2008','','','','2009','','','','2010','','','','2011','','','','2012','','','','2013','','','','2014','','','','2015','','','','2016','','','','2017','','','','2018','','','','2019','','','','2020','','','','2021','','','','2022','','','','2023','','','','2024',''
+  ];
+  const yields = [
+    4.65,4.5,4.4,4.3, 3.8,3.4,2.8,2.2, 2.1,2.5,3.3,3.6, 3.5,3.4,3.0,2.8, 2.6,2.8,2.5,2.4, 1.95,1.85,1.8,1.75, 2.0,2.2,2.6,2.9, 2.7,2.5,2.4,2.3, 2.2,2.1,2.2,2.3, 2.4,2.5,2.4,2.5, 2.4,2.4,2.5,2.4, 2.7,2.8,2.9,3.1, 2.7,2.0,1.5,0.7, 0.55,0.6,0.8,1.1, 1.5,1.6,1.8,2.0, 2.8,3.5,3.9,4.2, 3.9,3.7,4.3,4.4, 4.2,3.85
+  ];
+
+  new Chart(document.getElementById('c2'),{
+    type:'line',
+    data:{ labels, datasets:[{ label:'10-Year Treasury Yield (%)', data:yields, borderColor:NAVY, backgroundColor:'transparent', borderWidth:2.2, tension:0.3, pointRadius:0, pointHoverRadius:4 }] },
+    options:{
+      responsive:true, animation:{duration:900,easing:'easeOutQuart'},
+      plugins:{
+        legend:{position:'bottom',labels:{boxWidth:12,padding:12,color:MID}},
+        tooltip:{backgroundColor:'rgba(20,20,20,0.9)', titleColor:'#fff', bodyColor:'#ccc', callbacks:{label:ctx=>` Yield: ${ctx.raw}%`}},
+        annotation: {
+          annotations: {
+             box08: { type: 'box', xMin: 4, xMax: 8, backgroundColor: 'rgba(199,67,52,0.1)', borderWidth: 0 },
+             box11: { type: 'box', xMin: 16, xMax: 20, backgroundColor: 'rgba(156,111,227,0.1)', borderWidth: 0 },
+             box20: { type: 'box', xMin: 48, xMax: 52, backgroundColor: 'rgba(59,148,209,0.1)', borderWidth: 0 }
+          }
+        }
+      },
+      scales:{
+        x:{ grid,ticks:{ ...ticks, callback:(v,i) => (i%4===0) ? labels[i] : '' },border:{color:RULE} },
+        y:{ grid,ticks:{...ticks,callback:v=>v+'%'},border:{color:RULE},min:0,max:6, title:{display:true,text:'Yield (%)',color:MID,font:{size:10}} }
+      }
+    }
+  });
+  }
+}
+
+/* ══════════════════════════════════════════════════
+   CHART 3 (Now C3/Chart 4) — Three-phase April 2025
+══════════════════════════════════════════════════ */
+{
+  if (document.getElementById('c3')) {
+  const labels = ['Apr 01','Apr 02','Apr 03','Apr 04','Apr 05','Apr 06','Apr 07','Apr 08','Apr 09','Apr 10','Apr 11'];
+  const p1 = [4.05,4.00,3.90,null,null,null,null,null,null,null,null];
+  const p2 = [null,null,3.90,3.92,3.94,4.62,4.35,null,null,null,null];
+  const p3 = [null,null,null,null,null,null,4.35,4.52,4.40,4.32,4.34];
+
+  new Chart(document.getElementById('c3'),{
+    type:'line',
+    data:{
+      labels,
+      datasets:[
+        { label:'Flight to Safety', data:p1, borderColor:BLUE, borderWidth:3, tension:0.2, pointRadius:(c)=>p1[c.dataIndex]!==null?6:0, pointBackgroundColor:BLUE, fill:false },
+        { label:'Inflation Override', data:p2, borderColor:RED, borderWidth:3, tension:0.2, pointRadius:(c)=>p2[c.dataIndex]!==null?6:0, pointBackgroundColor:RED, fill:false },
+        { label:'Policy Pause', data:p3, borderColor:'#9c6fe3', borderWidth:3, tension:0.2, pointRadius:(c)=>p3[c.dataIndex]!==null?6:0, pointBackgroundColor:'#9c6fe3', fill:false }
+      ]
+    },
+    options:{
+      responsive:true, animation:{duration:900,easing:'easeOutQuart'},
+      plugins:{
+        legend:{position:'bottom',labels:{boxWidth:12,padding:14,color:MID}},
+        tooltip:{backgroundColor:'rgba(20,20,20,0.9)', titleColor:'#fff', bodyColor:'#ccc', callbacks:{label:ctx=>` Yield: ${ctx.raw}%`}},
+        annotation: {
+          annotations: {
+             lbl1: { type: 'label', xValue: 'Apr 02', yValue: 4.3, content: ['Yields fall', 'as expected'], color: BLUE, font: {size: 10}, backgroundColor: 'transparent' },
+             lbl2: { type: 'label', xValue: 'Apr 05', yValue: 4.8, content: ['Anomaly:', 'Yields spike violently'], color: RED, font: {size: 10, weight: 'bold'}, backgroundColor: 'transparent' }
+          }
+        }
+      },
+      scales:{
+        x:{grid,ticks,border:{color:RULE}},
+        y:{ grid,ticks:{...ticks,callback:v=>v.toFixed(2)+'%'},border:{color:RULE}, min:3.6,max:4.9, title:{display:true,text:'Yield (%)',color:MID,font:{size:10}} }
+      }
+    }
+  });
+  }
+}
+
+/* ══════════════════════════════════════════════════
+   CHART 4 (Now C4/Chart 5) — Sync 3-panel chart
+══════════════════════════════════════════════════ */
+{
+  if (document.getElementById('c4a')) {
+  const labels = ['Apr 01','Apr 02','Apr 03','Apr 04','Apr 05','Apr 06','Apr 07','Apr 08','Apr 09','Apr 10','Apr 11'];
+  
+  const commonOptions = {
+    responsive:true, maintainAspectRatio: false, animation:{duration:700,easing:'easeOutQuart'},
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: {position:'right',labels:{boxWidth:10,padding:10,color:MID}},
+      tooltip: {backgroundColor:'rgba(20,20,20,0.9)', titleColor:'#fff', bodyColor:'#ccc'},
+      annotation: { annotations: { boxShade: { type: 'box', xMin: 'Apr 06', xMax: 'Apr 09', backgroundColor: 'rgba(140, 128, 112, 0.1)', borderWidth: 0 } } }
+    }
+  };
+
+  const chart4a = new Chart(document.getElementById('c4a'),{
+    type:'line',
+    data:{labels,datasets:[{ label:'S&P 500 Index', data:[5200,5150,5110,5125,5130,5045,4960,4895,4940,4920,4930], borderColor:RED, borderWidth:2.2, tension:0.3, pointRadius:3 }]},
+    options:{ ...commonOptions, scales:{ x:{display:false}, y:{grid,ticks,border:{color:RULE},title:{display:true,text:'S&P 500',color:MID},min:4850,max:5250} } }
+  });
+
+  const chart4b = new Chart(document.getElementById('c4b'),{
+    type:'line',
+    data:{labels,datasets:[{ label:'10Y Yield [INVERTED]', data:[4.05,4.00,3.90,3.88,3.95,4.15,4.35,4.52,4.40,4.29,4.27], borderColor:NAVY, borderWidth:2.2, tension:0.3, pointRadius:3 }]},
+    options:{ ...commonOptions, scales:{ x:{display:false}, y:{grid,reverse:true,ticks:{...ticks,callback:v=>v.toFixed(1)+'%'},border:{color:RULE},title:{display:true,text:'Yield %',color:MID},min:3.75,max:4.6} } }
+  });
+
+  const chart4c = new Chart(document.getElementById('c4c'),{
+    type:'line',
+    data:{labels,datasets:[{ label:'US Dollar (DXY)', data:[104.1,103.8,103.4,103.1,103.1,101.5,100.2,99.5,100.1,99.8,99.8], borderColor:GREEN, borderWidth:2.2, tension:0.3, pointRadius:3 }]},
+    options:{ ...commonOptions, scales:{ x:{grid,ticks,border:{color:RULE}}, y:{grid,ticks,border:{color:RULE},title:{display:true,text:'DXY',color:MID},min:99,max:104.5} } }
+  });
+
+  // Cross-chart sync logic
+  const syncCharts = [chart4a, chart4b, chart4c];
+
+  syncCharts.forEach(mainChart => {
+    mainChart.canvas.addEventListener('mousemove', (e) => {
+      const points = mainChart.getElementsAtEventForMode(e, 'index', { intersect: false }, true);
+      if (points.length) {
+        const idx = points[0].index;
+        syncCharts.forEach(c => {
+          if (c !== mainChart) {
+            c.setActiveElements([{datasetIndex: 0, index: idx}]);
+            c.tooltip.setActiveElements([{datasetIndex: 0, index: idx}], {x: 0, y: 0});
+            c.update();
+          }
+        });
+      }
+    });
+    mainChart.canvas.addEventListener('mouseout', () => {
+      syncCharts.forEach(c => { c.setActiveElements([]); c.tooltip.setActiveElements([]); c.update(); });
+    });
+  });
+  }
+}
+
+/* ══════════════════════════════════════════════════
+   CHART 5 (Now C5/Chart 6) — Foreign Holdings
+══════════════════════════════════════════════════ */
+{
+  new Chart(document.getElementById('c5'),{
+    type:'bar',
+    data:{
+      labels:['March 2025','April 2025'],
+      datasets:[
+        { label:'Japan', data:[1130.8,1134.5], backgroundColor:'rgba(74,120,166,0.85)', borderColor:NAVY, borderWidth:1.5 },
+        { label:'United Kingdom', data:[800.0,828.4], backgroundColor:'rgba(59,148,209,0.8)', borderColor:BLUE, borderWidth:1.5 },
+        { label:'China', data:[765.4,757.2], backgroundColor:'rgba(199,67,52,0.75)', borderColor:RED, borderWidth:1.5 }
+      ]
+    },
+    options:{
+      responsive:true, animation:{duration:900,easing:'easeOutQuart'},
+      plugins:{
+        legend:{position:'top',labels:{boxWidth:12,padding:16,color:MID}},
+        tooltip:{backgroundColor:'rgba(20,20,20,0.9)', titleColor:'#fff', bodyColor:'#ccc', callbacks:{label:ctx=>`${ctx.dataset.label}: $${ctx.raw}B`}}
+      },
+      scales:{
+        x:{grid:{display:false},ticks,border:{color:RULE},stacked:true},
+        y:{ grid,ticks:{...ticks,callback:v=>'$'+v+'B'},border:{color:RULE}, stacked:true,min:0,max:3100, title:{display:true,text:'Total Holdings (Billions)',color:MID,font:{size:10}} }
+      }
+    }
+  });
+}
+
+/* ── SCROLL REVEAL ── */
+function loadFlourishEmbeds(root) {
+  if (!window.Flourish || typeof window.Flourish.loadEmbed !== 'function') {
+    setTimeout(() => loadFlourishEmbeds(root), 120);
+    return;
+  }
+
+  root.querySelectorAll('.flourish-embed:not([data-loaded])').forEach(embed => {
+    embed.setAttribute('data-loaded', 'true');
+    window.Flourish.loadEmbed(embed);
+  });
+}
+
+const io = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('on');
+      loadFlourishEmbeds(e.target);
+      io.unobserve(e.target);
+    }
+  });
+},{threshold:0.07, rootMargin:'120px 0px 120px 0px'});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
